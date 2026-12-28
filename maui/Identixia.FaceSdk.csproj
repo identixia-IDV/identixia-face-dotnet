@@ -8,7 +8,7 @@
     <RootNamespace>Identixia.FaceSDK.Maui</RootNamespace>
     <AssemblyName>Identixia.FaceSdk</AssemblyName>
     <PackageId>Identixia.FaceSdk</PackageId>
-    <Version>2.0.1</Version>
+    <Version>2.0.3</Version>
     <Authors>Identixia</Authors>
     <Description>Identixia FaceSDK for .NET MAUI: on-device face recognition, face detection, and liveness detection.</Description>
     <PackageLicenseFile>LICENSE.txt</PackageLicenseFile>
@@ -21,7 +21,7 @@
     <None Include="LICENSE.txt" Pack="true" PackagePath="" />
     <None Include="README.md" Pack="true" PackagePath="" />
     <None Include="native\android\identixia-facesdk-android-core.aar" Pack="true" PackagePath="native/android/" />
-    <None Include="native\IdentixiaFaceSDK-2.0.1.xcframework.zip" Pack="true" PackagePath="native/" />
+    <None Include="native\IdentixiaFaceSDK-2.0.3.xcframework.zip" Pack="true" PackagePath="native/" />
     <None Include="build\Identixia.FaceSdk.targets" Pack="true" PackagePath="build/Identixia.FaceSdk.targets" />
     <None Include="build\Identixia.FaceSdk.targets" Pack="true" PackagePath="buildTransitive/Identixia.FaceSdk.targets" />
   </ItemGroup>
