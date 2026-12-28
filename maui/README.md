@@ -10,6 +10,8 @@ dotnet add package Identixia.FaceSdk --version 2.0.1
 
 Use `Identixia.FaceSDK.Maui.IdentixiaFaceSdk` for open/execute/close, or `Identixia.Workspace.IdentixiaBridge` for the hybrid workspace calls.
 
+The package carries the Android AAR and the iOS `IdentixiaFaceSDK.xcframework`. Restore on Windows or a Mac; iOS apps still build on a Mac with Xcode.
+
 ## Models, license, and grant
 
 This package does not contain models. Download the edition you licensed:

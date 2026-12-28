@@ -7,6 +7,24 @@ namespace Identixia.FaceSDK.Native
 {
     public sealed class FaceSdk
     {
+        static FaceSdk()
+        {
+            NativeLibrary.SetDllImportResolver(typeof(FaceSdk).Assembly, ResolveNative);
+        }
+
+        private static IntPtr ResolveNative(string name, System.Reflection.Assembly assembly, DllImportSearchPath? path)
+        {
+            if (name != "identixia_face") return IntPtr.Zero;
+            if (OperatingSystem.IsIOS() || OperatingSystem.IsMacCatalyst() || OperatingSystem.IsTvOS())
+            {
+                if (NativeLibrary.TryLoad("@rpath/IdentixiaFaceSDK.framework/IdentixiaFaceSDK", assembly, path, out var ios))
+                    return ios;
+                if (NativeLibrary.TryLoad("IdentixiaFaceSDK", assembly, path, out ios))
+                    return ios;
+            }
+            return IntPtr.Zero;
+        }
+
         [DllImport("identixia_face", CallingConvention = CallingConvention.Cdecl)]
         private static extern uint ix_face_abi_version();
         [DllImport("identixia_face", CallingConvention = CallingConvention.Cdecl)]
