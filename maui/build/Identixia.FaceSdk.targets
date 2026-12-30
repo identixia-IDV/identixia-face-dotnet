@@ -1,0 +1,12 @@
+<Project>
+  <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
+    <AndroidLibrary Include="$(MSBuildThisFileDirectory)..\native\android\identixia-facesdk-android-core.aar" Bind="false" />
+  </ItemGroup>
+  <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">
+    <NativeReference Include="$(MSBuildThisFileDirectory)..\native\ios\IdentixiaFaceSDK.xcframework">
+      <Kind>Framework</Kind>
+      <SmartLink>false</SmartLink>
+      <ForceLoad>true</ForceLoad>
+    </NativeReference>
+  </ItemGroup>
+</Project>

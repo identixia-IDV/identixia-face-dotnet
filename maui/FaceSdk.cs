@@ -66,8 +66,14 @@ namespace Identixia.FaceSDK.Native
             if ((ix_face_abi_version() >> 16) != 1) throw new InvalidOperationException("ABI major is not 1");
             using var call = new NativeCall(configJson, null);
             int status = ix_face_create(ref call.Request, out var ctx, out var result);
-            if (result != IntPtr.Zero) ix_face_result_release(result);
-            if (status != 0 || ctx == IntPtr.Zero) throw new InvalidOperationException("open failed");
+            var reason = "";
+            if (result != IntPtr.Zero)
+            {
+                var blob = ix_face_result_json(result);
+                reason = ": " + (Marshal.PtrToStringUTF8(blob.ptr, checked((int)blob.len)) ?? "");
+                ix_face_result_release(result);
+            }
+            if (status != 0 || ctx == IntPtr.Zero) throw new InvalidOperationException($"open failed (status {status}){reason}");
             return ctx;
         }
 

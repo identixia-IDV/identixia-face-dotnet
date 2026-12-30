@@ -79,6 +79,9 @@ public sealed class IdentixiaBridge
         }
     }
 
+    private static InvalidOperationException NoModels() =>
+        new("The app has no Identixia models. Bundle catalog.ixm and the licensed model files as identixia/models in the app's assets.");
+
     private static JsonObject Setup(string grant)
     {
         var root = Path.Combine(FileSystem.AppDataDirectory, "identixia");
@@ -92,13 +95,18 @@ public sealed class IdentixiaBridge
         var version = context.PackageManager!.GetPackageInfo(context.PackageName!, 0)!.LastUpdateTime.ToString();
         if (!File.Exists(stamp) || File.ReadAllText(stamp) != version)
         {
+            if (context.Assets!.List("identixia/models")?.Contains("catalog.ixm") != true) throw NoModels();
             if (Directory.Exists(models)) Directory.Delete(models, true);
             CopyAssets(context.Assets!, "identixia/models", models);
             File.WriteAllText(stamp, version);
         }
         const string platform = "android";
 #else
-        var models = Path.Combine(Foundation.NSBundle.MainBundle.PrivateFrameworksPath!, "IdentixiaFaceSDK.framework", "identixia", "models");
+        var bundle = Foundation.NSBundle.MainBundle;
+        var models = Path.Combine(bundle.ResourcePath!, "identixia", "models");
+        if (!File.Exists(Path.Combine(models, "catalog.ixm")))
+            models = Path.Combine(bundle.PrivateFrameworksPath!, "IdentixiaFaceSDK.framework", "identixia", "models");
+        if (!File.Exists(Path.Combine(models, "catalog.ixm"))) throw NoModels();
         const string platform = "ios";
 #endif
         return new JsonObject { ["modelRoot"] = models, ["grantPath"] = grantPath, ["platform"] = platform };
@@ -128,8 +136,14 @@ public sealed class IdentixiaBridge
         if (contexts.TryGetValue(pipeline, out var existing)) { ctx = existing; return; }
         using var call = new NativeCall(config, null);
         var status = ix_face_create(ref call.Request, out var opened, out var result);
-        if (result != IntPtr.Zero) ix_face_result_release(result);
-        if (status != 0 || opened == IntPtr.Zero) throw new InvalidOperationException($"The SDK could not open (status {status}).");
+        var reason = "";
+        if (result != IntPtr.Zero)
+        {
+            var json = ix_face_result_json(result);
+            reason = " " + (Marshal.PtrToStringUTF8(json.Ptr, checked((int)json.Len)) ?? "");
+            ix_face_result_release(result);
+        }
+        if (status != 0 || opened == IntPtr.Zero) throw new InvalidOperationException($"The SDK could not open (status {status}).{reason}");
         contexts[pipeline] = opened;
         ctx = opened;
     }
